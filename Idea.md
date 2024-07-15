@@ -26,5 +26,6 @@
 ### Issue 
 1. race condition on create short url flow, if the race condition ever happen on current version, the latest user to create the short url would get an error because shortUrl need to be unique.
 2. if `shortUrl` not yet created, the page got 404 as response, suppose to redirect to home page or generation path
+3. if `url_indexes` were empty, it would be error
 
 
