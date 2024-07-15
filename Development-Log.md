@@ -1,3 +1,79 @@
 # Welcome to the url-shorterner Development Log!
 
 This page would document the development system design, and learning per version
+
+## Version 1.0
+
+### System Design
+
+- ### Architechture
+
+  ```mermaid
+  graph TD
+      A[Client] -->|HTTP Requests| B["Go Server (Gin)"]
+      B -->|CRUD Operations| C[MongoDB]
+
+      subgraph Backend
+          B
+          C
+      end
+  ```
+
+  **Reasoning:**
+
+  - **Database :**
+    I choose mongoDB(NoSql) database to be the database because of:
+
+    - **Performance:**
+      mongoDB have a high read performance compared to sql based database. it could be optimize even more with proper indexing. read performance were more important on url shorterner apps as user would use the sort url redirection feature more often which require mechanism to check the map on database than create a new short url.
+    - **Data Structure:**
+      our current apps were simply store map of short and long url on database and have no short of heavy relationship across table capabilities.
+    - **BASE:**
+      As our url shorterner apps main feature is redirecting shortUrl to longurl, the availibility would be more needed. Soft state are prefered as our data doesn't need to be perfectly consistent accross database.
+
+
+- ## Apps Flow
+
+  Current version of project just have 2 flow (creating short url & redirect at short url)
+
+  - creating short url:
+
+    ```mermaid
+    sequenceDiagram
+        participant Client
+        participant GoServer as Server
+        participant MongoDB as Database
+
+        Client->>GoServer: Send `long-url`
+        GoServer->>MongoDB: Check `url_indexes` for current `count`
+        MongoDB-->>GoServer: Return current `count`
+        GoServer->>GoServer: Generate `short-url` based on `count`
+        GoServer->>MongoDB: Store `short-url` and `long-url` in `url` document
+        GoServer->>MongoDB: Increment `count` in `url_indexes`
+        GoServer-->>Client: Return `short-url`
+
+    ```
+
+    **Reasoning:**
+
+    - i create the `url_indexes` document to keep track the number of `url` map i have in my `url` document. it's much faster than to doing `count()` operation on `url` document each time a new `url` are being generated.
+
+  - redirecting short url:
+
+    ```mermaid
+
+    sequenceDiagram
+        participant Client
+        participant GoServer as Server
+        participant MongoDB as Database
+
+        Client->>GoServer: Send request with `short-url` as path
+        GoServer->>MongoDB: Check `url` document for `long-url`
+        MongoDB-->>GoServer: Return `long-url`
+        GoServer-->>Client: Redirect to `long-url`
+
+    ```
+
+    **Reasoning**
+
+    - long url should be fetch from the database in this version to keep the simplicity and pursue the functionality. optimization would be done on this part on later version
