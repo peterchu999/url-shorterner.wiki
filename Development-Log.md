@@ -2,6 +2,18 @@
 
 This page would document the development system design, and learning per version
 
+## Version 2.0
+
+### Handling Race Condition
+
+system improvement based on [idea#issue#1](https://github.com/peterchu999/url-shorterner/wiki/Idea#issue).
+
+**Facts Learn**
+the race condition happen because each http request were treated as individual goroutine, means that if there is more core and the machine, parallel computation on each http goroutine could happen.
+
+**Issue Resolution**
+on this [PR](https://github.com/peterchu999/url-shorterner/pull/2), I handle the concurrent request issue to perform url generation, by binding the `service` level code into a struct and mutex. When bind with mutex, the service function that perform short url generation could be lock so the race condition won't happen across goroutine, as it need to wait the resource to be unlocked / release.
+
 ## Version 1.0
 
 ### System Design
