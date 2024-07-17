@@ -4,6 +4,16 @@ This page would document the development system design, and learning per version
 
 ## Version 2.0
 
+### Handling url_indexes empty document
+
+Flow improvement based on [idea#issue#3](https://github.com/peterchu999/url-shorterner/wiki/Idea#issue).
+
+the solution were pretty straightforward as we just need change 2 flow:
+- when document *url_indexes* were empty, put a default value of 0 in the code level
+- perform `upsert` operation instead of `update` on url generation and *url_indexes* update.
+
+Implementation of the changes could be seen on [PR link](https://github.com/peterchu999/url-shorterner/pull/3/commits/45e0b5bda1749aabcc15a040d0e43dfb8d165305)
+
 ### Handling Race Condition
 
 system improvement based on [idea#issue#1](https://github.com/peterchu999/url-shorterner/wiki/Idea#issue).
