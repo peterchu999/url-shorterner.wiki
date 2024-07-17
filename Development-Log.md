@@ -4,7 +4,29 @@ This page would document the development system design, and learning per version
 
 ## Version 2.0
 
-### Handling url_indexes empty document
+### [DX] Dockerize App & Setup Hot / Live Reload
+
+#### Why ?
+- Hot / Live reload were improving developer experience by far as we don't need to stop and restart server every time there is a changes
+- Dockerize Apps help me on running my apps on other device, it help me on managing dependencies (database, cache server, message queue, etc). Moreover, it help me on testing several cases on system design (limiting cpu / storage usage).
+- Dockerize Apps would also later on when the system scale and there is a need to spawn several instances.
+
+#### Learning / Implementation
+changes could be seen in this 2 PR:
+- [Dockerize App](https://github.com/peterchu999/url-shorterner/pull/3/)
+- [Hot / Live Reload](https://github.com/peterchu999/url-shorterner/pull/1)
+
+New Fact Learned
+- To implement hot / live reload, i'm using [gin](https://github.com/codegangsta/gin) cli tools that help us to restart server when code change.
+- To Dockerize Apps it's pretty straightforward, we just need `Dockefile` containing set of instruction the `instace` machine should perform. with `Dockerfile` we could build our apps image / snapshot that could be used to run as an instance in a container.
+- To have multiple dependencies (database, cache, other service) image, we could use `docker compose` and `docker-compose.yml` to list out our system requirement.
+
+
+#### Issue with current improvement:
+- Hot / Live reload only recompile code after first http request, which make testing the very first request result in failed
+- After several optimization on `Dockerfile` and `docker-compose.yml`, we could perform hot reload from docker but the build phase took quite long. for some reason mongoDB took liek 1 - 2 minutes to connect.
+
+### [Issue] Handling url_indexes empty document
 
 Flow improvement based on [idea#issue#3](https://github.com/peterchu999/url-shorterner/wiki/Idea#issue).
 
@@ -14,7 +36,7 @@ the solution were pretty straightforward as we just need change 2 flow:
 
 Implementation of the changes could be seen on [PR link](https://github.com/peterchu999/url-shorterner/pull/3/commits/45e0b5bda1749aabcc15a040d0e43dfb8d165305)
 
-### Handling Race Condition
+###[Issue] Handling Race Condition
 
 system improvement based on [idea#issue#1](https://github.com/peterchu999/url-shorterner/wiki/Idea#issue).
 
