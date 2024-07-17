@@ -4,6 +4,39 @@ This page would document the development system design, and learning per version
 
 ## Version 2.0
 
+### [Optimization] Cache Redirect Path
+
+Optimization were based on this (idea log#1)[https://github.com/peterchu999/url-shorterner/wiki/Idea#optimization-idea]
+
+The flow changes from the previous one [redirect flow](https://github.com/peterchu999/url-shorterner/wiki/Development-Log#apps-flow)
+to this
+```mermaid
+
+    sequenceDiagram
+        participant Client
+        participant GoServer as Server
+        participant Redis as Redis
+        participant MongoDB as Database
+
+        Client->>GoServer: Send request with `short-url` as path
+        
+        GoServer->>Redis: Check `shortUrl` key for `long-url`
+        alt Long URL found in redis
+            Redis-->>GoServer: Return long-url
+            GoServer-->>Client: Redirect to long-url
+        else Long URL not found in cache
+            GoServer->>MongoDB: Check url document for long-url
+            MongoDB-->>GoServer: Return long-url
+            GoServer->>Redis: Store long-url in cache
+            GoServer-->>Client: Redirect to long-url
+        end
+```
+
+Implementation could be check on this [Redis Implementation PR](https://github.com/peterchu999/url-shorterner/pull/4)
+
+#### Issue Found
+- After several test, the redis cache were having slower response time and fewer throughput (need to check on the implementation)
+
 ### [DX] Dockerize App & Setup Hot / Live Reload
 
 #### Why ?
