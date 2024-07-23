@@ -4,6 +4,34 @@ This page would document the development system design, and learning per version
 
 ## Version 2.0
 
+### [Feature] Custom Url
+
+Implements a new feature based on this(idea log#1)(https://github.com/peterchu999/url-shorterner/wiki/Idea#functionality-idea)
+
+The `custom url` feature follow `generate url` flow with just a different database so both won't get conflicted by each other.
+here is the flow for creating `custom-url`
+
+```mermaid
+    sequenceDiagram
+        participant Client
+        participant GoServer as Server
+        participant MongoDB as Database
+
+        Client->>GoServer: Send `long-url` & `short-url`
+        GoServer->>MongoDB: Check the `custom-url` document whether `short-url` exists
+        MongoDB-->>GoServer: Return result
+        alt `short-url` exists
+           GoServer->>Client: return 400, short-url already taken
+        else
+           GoServer->>MongoDB: Store `short-url` and `long-url` in `custom-url` document
+           GoServer-->>Client: Return `short-url`
+        end
+
+```
+
+#### Reasoning
+I decided to seperate `custom-url` and `url` document because the optimization option when combining them took tremendous resources and very hard to manage, therefore separating the document would make the conflict go away. the ux when user use the short url were not really different, it just took different path `/t/{short-url}` vs `/c/{custom-short-url}`.
+
 ### [Optimization] Cache Redirect Path
 
 Optimization were based on this (idea log#1)[https://github.com/peterchu999/url-shorterner/wiki/Idea#optimization-idea]
