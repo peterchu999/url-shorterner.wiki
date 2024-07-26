@@ -1,6 +1,22 @@
 # Idea Log
  would keep track of idea for new `functionality`, `optimization` and `dx` for next version. it also keep track of the issue that current version had and probably be fixed in future version
 
+## Version 2
+
+### Functionality Idea
+1. Keep track of client data (metric) when request for redirection, this data would be used as a metric for the shortUrl. the metric could compromised of:
+  - number of user redirected (click)
+  - origin / country / city (based on IP) list and percentage
+  - device used to access (android, desktop, etc)
+2. Create a user before client could generate short link, for better privacy on metric
+3. Bulk create short url (learn about queue)
+
+
+### Optimization Idea
+1. Research on database replication for mongoDB to make sure the availability of the services
+2. Research k6 engine for testing API latency
+
+
 
 ## Version 1
 
